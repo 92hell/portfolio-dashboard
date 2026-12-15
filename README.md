@@ -44,6 +44,17 @@ Open http://localhost:5173 (Vite proxies `/api` to Spring on :8080).
 
 Frontend tests (Vitest + Testing Library): `cd frontend && npm test`.
 
+## Browser smoke test
+
+After `cd backend && mvn -Pfullstack package`, a Playwright test starts the jar and checks the page
+renders (with no console errors, which also catches a Content-Security-Policy that blocks the app):
+
+```bash
+cd e2e && npm ci && npx playwright install chromium && npx playwright test
+```
+
+CI runs this, and also builds the `Dockerfile` and checks the container reports healthy.
+
 ## Docker
 
 ```bash
