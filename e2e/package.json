@@ -1,0 +1,11 @@
+{
+  "name": "e2e",
+  "private": true,
+  "description": "Browser smoke test of the built jar (run after mvn -Pfullstack package)",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0"
+  }
+}

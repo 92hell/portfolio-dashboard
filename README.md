@@ -42,6 +42,19 @@ cd frontend && npm install && npm run dev
 
 Open http://localhost:5173 (Vite proxies `/api` to Spring on :8080).
 
+Frontend tests (Vitest + Testing Library): `cd frontend && npm test`.
+
+## Browser smoke test
+
+After `cd backend && mvn -Pfullstack package`, a Playwright test starts the jar and checks the page
+renders (with no console errors, which also catches a Content-Security-Policy that blocks the app):
+
+```bash
+cd e2e && npm ci && npx playwright install chromium && npx playwright test
+```
+
+CI runs this, and also builds the `Dockerfile` and checks the container reports healthy.
+
 ## Docker
 
 ```bash
@@ -61,13 +74,15 @@ docker run -p 8080:8080 -e GITHUB_USERNAME=your-username portfolio-dashboard
 | `GITHUB_MAX_REPOS` | `9` | Number of repos shown |
 | `GITHUB_INCLUDE_FORKS` | `false` | Show forked repos too |
 | `GITHUB_CACHE_MINUTES` | `30` | How long GitHub results are cached |
+| `GITHUB_RETRY_AFTER` | `1m` | After a failed GitHub call, how long to wait before trying again (the last good list, if any, is served meanwhile) |
+| `GITHUB_CONNECT_TIMEOUT` / `GITHUB_READ_TIMEOUT` | `3s` / `5s` | Limits on how long a GitHub call may take |
 | `PORTFOLIO_PROFILE` | `classpath:portfolio.json` | Use `file:/path/portfolio.json` to edit without rebuilding |
 | `PORTFOLIO_CV` | `classpath:cv.pdf` | Location of your CV PDF |
 | `PORT` | `8080` | HTTP port |
 
 ## API
 
-- `GET /api/profile` — contents of `portfolio.json`
-- `GET /api/repos` — `{ enabled, profileUrl, hasCv, repos: [...] }`
+- `GET /api/profile` — contents of `portfolio.json`, plus `hasCv`
+- `GET /api/repos` — `{ enabled, unavailable, profileUrl, repos: [...] }` (`unavailable`: GitHub could not be reached and there is no earlier list)
 - `GET /api/cv` — the CV PDF (404 if none)
 - `GET /actuator/health`
