@@ -5,6 +5,8 @@ import App from './App.jsx'
 // A small stand-in for /api/profile; the real data lives in backend portfolio.json.
 const profile = {
   name: 'Test Person',
+  // /api/profile carries hasCv (#10); the repos stub keeps it too, for the older shape.
+  hasCv: true,
   title: 'Backend engineer',
   location: 'Jakarta, Indonesia',
   summary: 'Builds payment systems.',
