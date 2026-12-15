@@ -57,7 +57,14 @@ class PortfolioControllerTest {
     @Test
     void spaRoutesForwardButAssetsDoNot() throws Exception {
         mvc.perform(get("/experience")).andExpect(status().isOk());
+        mvc.perform(get("/projects")).andExpect(status().isOk());
         mvc.perform(get("/assets/missing.js")).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void unknownPathsAreNotFound() throws Exception {
+        mvc.perform(get("/no-such-page")).andExpect(status().isNotFound());
+        mvc.perform(get("/Experience")).andExpect(status().isNotFound());
     }
 
     @Test
