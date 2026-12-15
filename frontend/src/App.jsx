@@ -1,17 +1,17 @@
 import { useEffect, useState } from 'react'
+import { asset, cvUrl, loadProfile, loadRepos } from './api.js'
 
 const TABS = ['Overview', 'Projects', 'Experience']
 
-function useJson(url) {
+function useLoad(load) {
   const [state, setState] = useState({ data: null, error: null, loading: true })
   useEffect(() => {
     let alive = true
-    fetch(url)
-      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`${r.status} ${r.statusText}`))))
+    load()
       .then((data) => alive && setState({ data, error: null, loading: false }))
       .catch((error) => alive && setState({ data: null, error, loading: false }))
     return () => { alive = false }
-  }, [url])
+  }, [load])
   return state
 }
 
@@ -36,13 +36,13 @@ function Sidebar({ profile, hasCv, githubUrl }) {
   return (
     <aside className="sidebar card">
       {profile.avatarUrl
-        ? <img className="avatar" src={profile.avatarUrl} alt={profile.name} />
+        ? <img className="avatar" src={asset(profile.avatarUrl)} alt={profile.name} />
         : <div className="avatar avatar-fallback">{initials(profile.name)}</div>}
       <h1>{profile.name}</h1>
       <p className="title">{profile.title}</p>
       {profile.location && <p className="muted">📍 {profile.location}</p>}
       {hasCv && (
-        <a className="btn primary" href="/api/cv" target="_blank" rel="noreferrer">Download CV</a>
+        <a className="btn primary" href={cvUrl} target="_blank" rel="noreferrer">Download CV</a>
       )}
       <nav className="links">
         {links.map((l) => (
@@ -207,8 +207,8 @@ function Experience({ profile }) {
 }
 
 export default function App() {
-  const profile = useJson('/api/profile')
-  const repos = useJson('/api/repos')
+  const profile = useLoad(loadProfile)
+  const repos = useLoad(loadRepos)
   const [tab, setTab] = useState('Overview')
 
   useEffect(() => {
