@@ -1,0 +1,51 @@
+[
+  {
+    "head": "fix/tabs-follow-url",
+    "base": "main",
+    "title": "Tabs follow the URL; accessible tabs; real 404 for unknown paths",
+    "body_file": "pr/fix__tabs-follow-url.md",
+    "draft": false
+  },
+  {
+    "head": "chore/spring-boot-3.5.16-dependabot",
+    "base": "main",
+    "title": "Spring Boot 3.5.0 → 3.5.16; add Dependabot",
+    "body_file": "pr/chore__spring-boot-3.5.16-dependabot.md",
+    "draft": false
+  },
+  {
+    "head": "ci/docker-build-and-smoke",
+    "base": "main",
+    "title": "CI: build the Dockerfile Render deploys; browser smoke test of the jar",
+    "body_file": "pr/ci__docker-build-and-smoke.md",
+    "draft": false
+  },
+  {
+    "head": "chore/frontend-tests-seo-basics",
+    "base": "main",
+    "title": "Frontend tests (Vitest), robots.txt, <noscript> summary, one page title",
+    "body_file": "pr/chore__frontend-tests-seo-basics.md",
+    "draft": false
+  },
+  {
+    "head": "design/hf-favicon",
+    "base": "main",
+    "title": "Favicon: \"HF\" monogram in the accent colour (was the Vite logo)",
+    "body_file": "pr/design__hf-favicon.md",
+    "draft": false
+  },
+  {
+    "head": "proto/static-github-pages",
+    "base": "main",
+    "title": "Prototype: static build for GitHub Pages (not deployed)",
+    "body_file": "pr/proto__static-github-pages.md",
+    "draft": true
+  },
+  {
+    "head": "docs/proposals-2026-12",
+    "base": "main",
+    "title": "Proposals from the December audit (docs only, nothing changed)",
+    "body_file": "pr/docs__proposals-2026-12.md",
+    "draft": false
+  }
+]
