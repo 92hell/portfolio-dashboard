@@ -282,10 +282,7 @@ export default function App() {
   const profile = useJson('/api/profile')
   const repos = useJson('/api/repos')
   const [tab, setTab] = useTabRoute()
-
-  useEffect(() => {
-    if (profile.data?.name) document.title = `${profile.data.name} — Portfolio`
-  }, [profile.data])
+  // The tab title comes from index.html, so it matches what link previews and search results show.
 
   if (profile.loading) return <div className="center muted">Loading…</div>
   if (profile.error) return <div className="center">Couldn't load profile: {profile.error.message}</div>

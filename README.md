@@ -42,6 +42,8 @@ cd frontend && npm install && npm run dev
 
 Open http://localhost:5173 (Vite proxies `/api` to Spring on :8080).
 
+Frontend tests (Vitest + Testing Library): `cd frontend && npm test`.
+
 ## Docker
 
 ```bash
