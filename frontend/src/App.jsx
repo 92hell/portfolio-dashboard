@@ -1,6 +1,69 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
-const TABS = ['Overview', 'Projects', 'Experience']
+// Each tab has its own address, so /experience can be shared and the back button works.
+const TABS = [
+  { name: 'Overview', path: '/' },
+  { name: 'Projects', path: '/projects' },
+  { name: 'Experience', path: '/experience' },
+]
+
+function tabForPath(pathname) {
+  const path = pathname.replace(/\/+$/, '') || '/'
+  return (TABS.find((t) => t.path === path) ?? TABS[0]).name
+}
+
+/** The active tab, kept in sync with the address bar (including back/forward). */
+function useTabRoute() {
+  const [tab, setTab] = useState(() => tabForPath(window.location.pathname))
+  useEffect(() => {
+    const onPop = () => setTab(tabForPath(window.location.pathname))
+    window.addEventListener('popstate', onPop)
+    return () => window.removeEventListener('popstate', onPop)
+  }, [])
+  const select = (name) => {
+    const { path } = TABS.find((t) => t.name === name)
+    if (window.location.pathname !== path) window.history.pushState(null, '', path)
+    setTab(name)
+  }
+  return [tab, select]
+}
+
+/** WAI-ARIA tabs: one tab stop, arrow keys / Home / End move between tabs and select them. */
+function Tabs({ tab, onSelect }) {
+  const refs = useRef({})
+  const onKeyDown = (e) => {
+    const i = TABS.findIndex((t) => t.name === tab)
+    const next = {
+      ArrowRight: (i + 1) % TABS.length,
+      ArrowLeft: (i - 1 + TABS.length) % TABS.length,
+      Home: 0,
+      End: TABS.length - 1,
+    }[e.key]
+    if (next === undefined) return
+    e.preventDefault()
+    onSelect(TABS[next].name)
+    refs.current[TABS[next].name]?.focus()
+  }
+  return (
+    <div className="tabs" role="tablist" aria-label="Sections" onKeyDown={onKeyDown}>
+      {TABS.map(({ name }) => (
+        <button
+          key={name}
+          ref={(el) => { refs.current[name] = el }}
+          id={`tab-${name}`}
+          role="tab"
+          aria-selected={tab === name}
+          aria-controls={`panel-${name}`}
+          tabIndex={tab === name ? 0 : -1}
+          className={tab === name ? 'active' : ''}
+          onClick={() => onSelect(name)}
+        >
+          {name}
+        </button>
+      ))}
+    </div>
+  )
+}
 
 function useJson(url) {
   const [state, setState] = useState({ data: null, error: null, loading: true })
@@ -109,6 +172,8 @@ function Overview({ profile }) {
 }
 
 function Projects({ profile, repos }) {
+  // Fall back to the GitHub link in the profile when the API itself could not be reached.
+  const githubUrl = repos.data?.profileUrl || profile.links?.find((l) => l.url.includes('github.com'))?.url
   return (
     <>
       {profile.featuredProjects?.length > 0 && (
@@ -150,11 +215,18 @@ function Projects({ profile, repos }) {
           )}
         </h2>
         {repos.loading && <p className="muted">Loading repositories…</p>}
-        {repos.error && <p className="muted">Couldn't load repositories.</p>}
+        {(repos.error || repos.data?.unavailable) && (
+          <p className="muted card">
+            Couldn't load repositories right now.{' '}
+            {githubUrl && <a className="small-link" href={githubUrl} target="_blank" rel="noreferrer">View them on GitHub →</a>}
+          </p>
+        )}
         {repos.data && !repos.data.enabled && (
           <p className="muted card">Set <code>GITHUB_USERNAME</code> on the backend to show your public repos here.</p>
         )}
-        {repos.data?.enabled && repos.data.repos.length === 0 && <p className="muted">No public repositories yet.</p>}
+        {repos.data?.enabled && !repos.data.unavailable && repos.data.repos.length === 0 && (
+          <p className="muted">No public repositories yet.</p>
+        )}
         <div className="grid">
           {repos.data?.repos.map((r) => (
             <a className="card project" key={r.id} href={r.url} target="_blank" rel="noreferrer">
@@ -209,7 +281,7 @@ function Experience({ profile }) {
 export default function App() {
   const profile = useJson('/api/profile')
   const repos = useJson('/api/repos')
-  const [tab, setTab] = useState('Overview')
+  const [tab, setTab] = useTabRoute()
   // The tab title comes from index.html, so it matches what link previews and search results show.
 
   if (profile.loading) return <div className="center muted">Loading…</div>
@@ -218,18 +290,14 @@ export default function App() {
   const p = profile.data
   return (
     <div className="layout">
-      <Sidebar profile={p} hasCv={repos.data?.hasCv} githubUrl={repos.data?.profileUrl} />
+      <Sidebar profile={p} hasCv={p.hasCv} githubUrl={repos.data?.profileUrl} />
       <main>
-        <div className="tabs" role="tablist">
-          {TABS.map((t) => (
-            <button key={t} role="tab" aria-selected={tab === t} className={tab === t ? 'active' : ''} onClick={() => setTab(t)}>
-              {t}
-            </button>
-          ))}
+        <Tabs tab={tab} onSelect={setTab} />
+        <div className="panel" role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`}>
+          {tab === 'Overview' && <Overview profile={p} />}
+          {tab === 'Projects' && <Projects profile={p} repos={repos} />}
+          {tab === 'Experience' && <Experience profile={p} />}
         </div>
-        {tab === 'Overview' && <Overview profile={p} />}
-        {tab === 'Projects' && <Projects profile={p} repos={repos} />}
-        {tab === 'Experience' && <Experience profile={p} />}
       </main>
     </div>
   )
