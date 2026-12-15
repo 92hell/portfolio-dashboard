@@ -13,7 +13,7 @@ COPY backend/src ./src
 COPY --from=frontend /app/frontend/dist ./src/main/resources/static
 RUN mvn -q -B package -DskipTests
 
-FROM eclipse-temurin:21-jre
+FROM eclipse-temurin:25-jre
 RUN useradd --system --create-home portfolio
 WORKDIR /app
 COPY --from=backend /app/backend/target/portfolio-dashboard-*.jar app.jar
